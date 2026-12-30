@@ -12,8 +12,8 @@ public class LayananPesanan {
 
     
     public LayananPesanan() {
-        daftarUser.add(new User("Wili", "wili01", "123", "owner"));
-        daftarUser.add(new User("Kevin", "kevin02", "456", "karyawan"));
+        daftarUser.add(new Owner("Wili", "wili01", User.hashPassword("123")));
+        daftarUser.add(new Karyawan("Kevin", "kevin02", User.hashPassword("456")));
     }
 
     
