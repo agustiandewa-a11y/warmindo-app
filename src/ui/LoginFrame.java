@@ -9,13 +9,11 @@ import java.sql.SQLException;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import model.LayananPesanan;
-import model.User;
 
 public class LoginFrame extends BaseFrame {
     private LayananPesanan layanan;
@@ -65,9 +63,8 @@ public class LoginFrame extends BaseFrame {
         }
 
         try {
-            User user = layanan.login(username, password);
-            JOptionPane.showMessageDialog(this,
-                    "Selamat datang, " + user.getNama() + "\nRole: " + user.getRole());
+            layanan.login(username, password);
+            pindahKe(new MenuUtamaFrame(layanan));
         } catch (IllegalArgumentException e) {
             tampilkanPeringatan(e.getMessage());
             inputPassword.setText("");
