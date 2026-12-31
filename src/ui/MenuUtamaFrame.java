@@ -83,6 +83,12 @@ public class MenuUtamaFrame extends BaseFrame {
 
     private void bukaLayar(String nama) {
         switch (nama) {
+            case "Kelola Menu dan Toping":
+                pindahKe(new KelolaMenuFrame(layanan));
+                break;
+            case "Lihat Stok":
+                pindahKe(new LihatStokFrame(layanan));
+                break;
             case "Kelola Akun Karyawan":
                 pindahKe(new KelolaAkunFrame(layanan));
                 break;

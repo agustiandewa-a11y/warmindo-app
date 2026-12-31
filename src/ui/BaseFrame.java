@@ -111,6 +111,10 @@ public abstract class BaseFrame extends JFrame {
         return tabel;
     }
 
+    protected String rupiah(int angka) {
+        return "Rp " + String.format("%,d", angka).replace(',', '.');
+    }
+
     protected void pindahKe(BaseFrame layarBaru) {
         dispose();
         layarBaru.tampilkan();
