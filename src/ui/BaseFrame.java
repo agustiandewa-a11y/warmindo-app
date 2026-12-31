@@ -12,6 +12,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
 
 public abstract class BaseFrame extends JFrame {
     protected static final Color MERAH = new Color(227, 30, 36);
@@ -90,6 +92,23 @@ public abstract class BaseFrame extends JFrame {
                 BorderFactory.createLineBorder(MERAH),
                 BorderFactory.createEmptyBorder(8, 18, 8, 18)));
         return tombol;
+    }
+
+    protected JTable buatTabel(String... kolom) {
+        DefaultTableModel model = new DefaultTableModel(kolom, 0) {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
+        JTable tabel = new JTable(model);
+        tabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        tabel.setRowHeight(30);
+        tabel.setSelectionBackground(KUNING_MUDA);
+        tabel.setSelectionForeground(Color.BLACK);
+        tabel.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
+        tabel.getTableHeader().setBackground(KUNING_MUDA);
+        return tabel;
     }
 
     protected void pindahKe(BaseFrame layarBaru) {

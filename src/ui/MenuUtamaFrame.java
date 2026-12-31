@@ -82,7 +82,13 @@ public class MenuUtamaFrame extends BaseFrame {
     }
 
     private void bukaLayar(String nama) {
-        tampilkanPeringatan("Layar " + nama + " masih dalam pengerjaan.");
+        switch (nama) {
+            case "Kelola Akun Karyawan":
+                pindahKe(new KelolaAkunFrame(layanan));
+                break;
+            default:
+                tampilkanPeringatan("Layar " + nama + " masih dalam pengerjaan.");
+        }
     }
 
     private void prosesLogout() {

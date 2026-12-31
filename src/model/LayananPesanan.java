@@ -33,6 +33,33 @@ public class LayananPesanan {
         return userAktif;
     }
 
+    public List<User> getDaftarKaryawan() throws SQLException {
+        pastikanOwner();
+        return userDAO.ambilKaryawan();
+    }
+
+    public void tambahKaryawan(String nama, String username, String password) throws SQLException {
+        pastikanOwner();
+        if (nama.isEmpty() || username.isEmpty() || password.isEmpty()) {
+            throw new IllegalArgumentException("Nama, username, dan password wajib diisi.");
+        }
+        if (nama.length() > 32 || username.length() > 50) {
+            throw new IllegalArgumentException("Nama maksimal 32 huruf dan username maksimal 50 huruf.");
+        }
+        userDAO.tambahKaryawan(nama, username, password);
+    }
+
+    public void hapusKaryawan(String username) throws SQLException {
+        pastikanOwner();
+        userDAO.hapusKaryawan(username);
+    }
+
+    private void pastikanOwner() {
+        if (userAktif == null || !userAktif.bisaKelolaMenu()) {
+            throw new IllegalStateException("Fitur ini hanya untuk owner.");
+        }
+    }
+
     public void tambahMenu(Menu m) {
         daftarMenu.add(m);
     }
