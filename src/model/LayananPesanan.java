@@ -1,5 +1,6 @@
 package model;
 
+import dao.MenuDAO;
 import dao.UserDAO;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -9,7 +10,7 @@ import java.util.Map;
 
 public class LayananPesanan {
     private UserDAO userDAO = new UserDAO();
-    private List<Menu> daftarMenu = new ArrayList<>();
+    private MenuDAO menuDAO = new MenuDAO();
     private List<Pesanan> daftarPesanan = new ArrayList<>();
     private User userAktif;
 
@@ -60,48 +61,50 @@ public class LayananPesanan {
         }
     }
 
-    public void tambahMenu(Menu m) {
-        daftarMenu.add(m);
+    public List<Menu> getDaftarMenu() throws SQLException {
+        return menuDAO.ambilSemua();
     }
 
-    public List<Menu> getDaftarMenu() {
-        return daftarMenu;
-    }
-
-    public boolean updateStok(String namaMenu, int jumlah) {
-        Menu m = cariMenu(namaMenu);
-        if (m == null || jumlah <= 0) {
-            return false;
+    public void tambahMenu(Menu m) throws SQLException {
+        pastikanOwner();
+        if (m.getNama().length() > 100) {
+            throw new IllegalArgumentException("Nama menu maksimal 100 huruf.");
         }
+        menuDAO.tambah(m);
+    }
+
+    public void updateStok(String namaMenu, int jumlah) throws SQLException {
+        pastikanOwner();
+        Menu m = cariMenu(namaMenu);
         m.tambahStok(jumlah);
-        return true;
+        menuDAO.tambahStok(m.getNama(), jumlah);
     }
 
-    public boolean ubahHarga(String namaMenu, int hargaBaru) {
+    public void ubahHarga(String namaMenu, int hargaBaru) throws SQLException {
+        pastikanOwner();
         Menu m = cariMenu(namaMenu);
-        if (m == null || hargaBaru <= 0) {
-            return false;
-        }
         m.setHarga(hargaBaru);
-        return true;
+        menuDAO.ubahHarga(m.getNama(), hargaBaru);
     }
 
-    public boolean hapusMenu(String namaMenu) {
+    public void hapusMenu(String namaMenu) throws SQLException {
+        pastikanOwner();
         Menu m = cariMenu(namaMenu);
-        if (m == null) {
-            return false;
-        }
-        daftarMenu.remove(m);
-        return true;
+        menuDAO.hapus(m.getNama());
     }
 
-    private Menu cariMenu(String namaMenu) {
-        for (Menu m : daftarMenu) {
+    private Menu cariMenu(String namaMenu) throws SQLException {
+        for (Menu m : menuDAO.ambilSemua()) {
             if (m.getNama().equalsIgnoreCase(namaMenu)) {
                 return m;
             }
         }
-        return null;
+        throw new IllegalArgumentException("Menu " + namaMenu + " tidak ditemukan.");
+    }
+
+    public List<Menu> tampilkanStok() throws SQLException {
+        pastikanOwner();
+        return menuDAO.ambilSemua();
     }
 
     public boolean simpanPesanan(Pesanan p) {
@@ -141,13 +144,5 @@ public class LayananPesanan {
             }
         }
         return null;
-    }
-
-    public void tampilkanStok() {
-        System.out.println("Stok menu dan toping:");
-        for (Menu m : daftarMenu) {
-            System.out.println("- " + m.getNama() + " (" + m.getKategori() + ") : "
-                    + m.getStok() + " | Rp" + m.getHarga());
-        }
     }
 }
