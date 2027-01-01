@@ -83,6 +83,12 @@ public class MenuUtamaFrame extends BaseFrame {
 
     private void bukaLayar(String nama) {
         switch (nama) {
+            case "Catat Pesanan":
+                pindahKe(new CatatPesananFrame(layanan));
+                break;
+            case "Lihat Rincian Pesanan":
+                pindahKe(new RincianPesananFrame(layanan));
+                break;
             case "Kelola Menu dan Toping":
                 pindahKe(new KelolaMenuFrame(layanan));
                 break;
@@ -93,7 +99,7 @@ public class MenuUtamaFrame extends BaseFrame {
                 pindahKe(new KelolaAkunFrame(layanan));
                 break;
             default:
-                tampilkanPeringatan("Layar " + nama + " masih dalam pengerjaan.");
+                tampilkanPeringatan("Layar " + nama + " tidak ditemukan.");
         }
     }
 

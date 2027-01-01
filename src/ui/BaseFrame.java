@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -14,6 +15,8 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
+import model.ItemPesanan;
+import model.Menu;
 
 public abstract class BaseFrame extends JFrame {
     protected static final Color MERAH = new Color(227, 30, 36);
@@ -109,6 +112,23 @@ public abstract class BaseFrame extends JFrame {
         tabel.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
         tabel.getTableHeader().setBackground(KUNING_MUDA);
         return tabel;
+    }
+
+    protected void isiTabelItem(JTable tabel, List<ItemPesanan> daftarItem) {
+        DefaultTableModel model = (DefaultTableModel) tabel.getModel();
+        model.setRowCount(0);
+        for (ItemPesanan item : daftarItem) {
+            String toping = "";
+            for (Menu t : item.getDaftarToping()) {
+                toping = toping.isEmpty() ? t.getNama() : toping + ", " + t.getNama();
+            }
+            model.addRow(new Object[] {
+                item.getMenu().getNama(),
+                item.getJumlah(),
+                toping.isEmpty() ? "-" : toping,
+                rupiah(item.hitungSubtotal())
+            });
+        }
     }
 
     protected String rupiah(int angka) {
