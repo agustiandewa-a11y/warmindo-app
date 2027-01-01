@@ -1,9 +1,9 @@
 package model;
 
 import dao.MenuDAO;
+import dao.PesananDAO;
 import dao.UserDAO;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +11,7 @@ import java.util.Map;
 public class LayananPesanan {
     private UserDAO userDAO = new UserDAO();
     private MenuDAO menuDAO = new MenuDAO();
-    private List<Pesanan> daftarPesanan = new ArrayList<>();
+    private PesananDAO pesananDAO = new PesananDAO();
     private User userAktif;
 
     public LayananPesanan() {
@@ -107,42 +107,41 @@ public class LayananPesanan {
         return menuDAO.ambilSemua();
     }
 
-    public boolean simpanPesanan(Pesanan p) {
+    public Pesanan buatPesananBaru() throws SQLException {
+        return new Pesanan(pesananDAO.nomorBerikutnya(), userAktif);
+    }
+
+    public void simpanPesanan(Pesanan p) throws SQLException {
         if (p.getDaftarItem().isEmpty()) {
-            return false;
+            throw new IllegalArgumentException("Pesanan masih kosong. Tambahkan minimal satu menu.");
         }
 
-        Map<Menu, Integer> kebutuhan = new HashMap<>();
+        Map<String, Integer> kebutuhan = hitungKebutuhan(p);
+        for (Map.Entry<String, Integer> e : kebutuhan.entrySet()) {
+            cariMenu(e.getKey()).kurangiStok(e.getValue());
+        }
+        pesananDAO.simpan(p, kebutuhan);
+    }
+
+    private Map<String, Integer> hitungKebutuhan(Pesanan p) {
+        Map<String, Integer> kebutuhan = new HashMap<>();
         for (ItemPesanan item : p.getDaftarItem()) {
-            tambahKebutuhan(kebutuhan, item.getMenu(), item.getJumlah());
-            for (Menu t : item.getDaftarToping()) {
-                tambahKebutuhan(kebutuhan, t, item.getJumlah());
+            kebutuhan.merge(item.getMenu().getNama(), item.getJumlah(), Integer::sum);
+            for (Menu toping : item.getDaftarToping()) {
+                kebutuhan.merge(toping.getNama(), item.getJumlah(), Integer::sum);
             }
         }
-
-        for (Map.Entry<Menu, Integer> e : kebutuhan.entrySet()) {
-            if (e.getValue() > e.getKey().getStok()) {
-                return false;
-            }
-        }
-
-        for (Map.Entry<Menu, Integer> e : kebutuhan.entrySet()) {
-            e.getKey().kurangiStok(e.getValue());
-        }
-        daftarPesanan.add(p);
-        return true;
+        return kebutuhan;
     }
 
-    private void tambahKebutuhan(Map<Menu, Integer> kebutuhan, Menu m, int jumlah) {
-        kebutuhan.put(m, kebutuhan.getOrDefault(m, 0) + jumlah);
-    }
-
-    public Pesanan tampilkanPesanan(String idPesanan) {
-        for (Pesanan p : daftarPesanan) {
-            if (p.getIdPesanan().equalsIgnoreCase(idPesanan)) {
-                return p;
-            }
+    public Pesanan tampilkanPesanan(String idPesanan) throws SQLException {
+        if (idPesanan.isEmpty()) {
+            throw new IllegalArgumentException("Nomor pesanan wajib diisi.");
         }
-        return null;
+        Pesanan p = pesananDAO.cari(idPesanan);
+        if (p == null) {
+            throw new IllegalArgumentException("Pesanan " + idPesanan + " tidak ditemukan.");
+        }
+        return p;
     }
 }
