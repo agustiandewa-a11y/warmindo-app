@@ -46,7 +46,7 @@ Kalau MySQL di laptop memakai password, ubah dulu di `src/dao/Koneksi.java`.
 
 **Mencatat pesanan:** buka Catat Pesanan, pilih menu, isi jumlah, centang toping kalau ada, lalu klik Tambah ke Pesanan. Kalau sudah semua, klik Simpan Pesanan. Nomor pesanannya muncul otomatis.
 
-**Melihat pesanan:** buka Lihat Rincian Pesanan, ketik nomor pesanannya (contoh: P1), lalu klik Cari.
+**Melihat pesanan:** buka Lihat Rincian Pesanan, lalu klik pesanan di Daftar Pesanan. Pesanan lama yang tidak ada di daftar bisa dicari dengan mengetik nomornya (contoh: P1), lalu klik Cari.
 
 **Mengatur menu dan stok (owner):** buka Kelola Menu dan Toping. Form di kiri untuk menu baru, bagian bawah untuk tambah stok, ubah harga, atau hapus menu. Menu yang sudah pernah dipesan tidak bisa dihapus.
 
