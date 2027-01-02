@@ -2,10 +2,14 @@ package ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.RenderingHints;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -14,6 +18,9 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.UIManager;
+import javax.swing.border.Border;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import model.ItemPesanan;
 import model.Menu;
@@ -24,6 +31,22 @@ public abstract class BaseFrame extends JFrame {
     protected static final Color KUNING_MUDA = new Color(255, 246, 179);
     protected static final Color HIJAU = new Color(27, 163, 74);
     protected static final Color KREM = new Color(255, 253, 245);
+    private static final Color GARIS = new Color(230, 218, 175);
+
+    static {
+        Border garisTepi = BorderFactory.createLineBorder(GARIS);
+        Border kotakIsian = BorderFactory.createCompoundBorder(
+                garisTepi, BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        UIManager.put("TextField.border", kotakIsian);
+        UIManager.put("PasswordField.border", kotakIsian);
+        UIManager.put("ScrollPane.border", garisTepi);
+        UIManager.put("ComboBox.background", Color.WHITE);
+        UIManager.put("ComboBox.selectionBackground", KUNING_MUDA);
+        UIManager.put("ComboBox.selectionForeground", Color.BLACK);
+        UIManager.put("ComboBox.font", new Font("Segoe UI", Font.PLAIN, 14));
+        UIManager.put("TextField.font", new Font("Segoe UI", Font.PLAIN, 14));
+        UIManager.put("Label.font", new Font("Segoe UI", Font.BOLD, 13));
+    }
 
     private String judul;
 
@@ -86,14 +109,11 @@ public abstract class BaseFrame extends JFrame {
     }
 
     private JButton buatTombol(String teks, Color latar, Color warnaTeks) {
-        JButton tombol = new JButton(teks);
+        JButton tombol = new TombolBulat(teks);
         tombol.setFont(new Font("Segoe UI", Font.BOLD, 14));
         tombol.setBackground(latar);
         tombol.setForeground(warnaTeks);
-        tombol.setFocusPainted(false);
-        tombol.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(MERAH),
-                BorderFactory.createEmptyBorder(8, 18, 8, 18)));
+        tombol.setBorder(BorderFactory.createEmptyBorder(9, 4, 9, 4));
         return tombol;
     }
 
@@ -106,11 +126,14 @@ public abstract class BaseFrame extends JFrame {
         };
         JTable tabel = new JTable(model);
         tabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        tabel.setRowHeight(30);
+        tabel.setRowHeight(36);
+        tabel.setShowVerticalLines(false);
+        tabel.setGridColor(GARIS);
+        tabel.setFillsViewportHeight(true);
         tabel.setSelectionBackground(KUNING_MUDA);
         tabel.setSelectionForeground(Color.BLACK);
-        tabel.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
-        tabel.getTableHeader().setBackground(KUNING_MUDA);
+        tabel.setDefaultRenderer(Object.class, new SelTabel(false));
+        tabel.getTableHeader().setDefaultRenderer(new SelTabel(true));
         return tabel;
     }
 
@@ -142,5 +165,51 @@ public abstract class BaseFrame extends JFrame {
 
     protected void tampilkanPeringatan(String pesan) {
         JOptionPane.showMessageDialog(this, pesan, "Peringatan", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private static class TombolBulat extends JButton {
+        TombolBulat(String teks) {
+            super(teks);
+            setContentAreaFilled(false);
+            setFocusPainted(false);
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension ukuran = super.getPreferredSize();
+            return new Dimension(ukuran.width + 28, ukuran.height);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(getModel().isPressed() ? getBackground().darker() : getBackground());
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+            g2.setColor(MERAH);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    private static class SelTabel extends DefaultTableCellRenderer {
+        private boolean kepala;
+
+        SelTabel(boolean kepala) {
+            this.kepala = kepala;
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable tabel, Object nilai,
+                boolean dipilih, boolean fokus, int baris, int kolom) {
+            super.getTableCellRendererComponent(tabel, nilai, dipilih, false, baris, kolom);
+            setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+            if (kepala) {
+                setFont(new Font("Segoe UI", Font.BOLD, 14));
+                setBackground(KUNING_MUDA);
+            }
+            return this;
+        }
     }
 }
