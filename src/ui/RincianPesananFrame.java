@@ -9,6 +9,7 @@ import java.awt.GridLayout;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -16,11 +17,16 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 import model.LayananPesanan;
 import model.Pesanan;
 
 public class RincianPesananFrame extends BaseFrame {
+    private static final int BATAS_DAFTAR = 20;
+
     private LayananPesanan layanan;
+    private List<Pesanan> daftarPesanan = new ArrayList<>();
+    private JTable tabelPesanan = buatTabel("No.", "Total");
     private JTextField inputNomor = new JTextField();
     private JLabel labelJudul = new JLabel();
     private JLabel labelInfo = new JLabel();
@@ -41,13 +47,14 @@ public class RincianPesananFrame extends BaseFrame {
         bawah.setOpaque(false);
         bawah.add(tombolKembali);
 
-        JPanel isi = new JPanel(new BorderLayout(0, 15));
+        JPanel isi = new JPanel(new BorderLayout(15, 15));
         isi.setBorder(BorderFactory.createEmptyBorder(20, 25, 15, 25));
         isi.add(buatPencarian(), BorderLayout.NORTH);
+        isi.add(buatDaftarPesanan(), BorderLayout.WEST);
         isi.add(buatRincian(), BorderLayout.CENTER);
         isi.add(bawah, BorderLayout.SOUTH);
         kosongkan();
-        tampilkanPesananTerakhir();
+        muatDaftarPesanan();
         return isi;
     }
 
@@ -85,25 +92,56 @@ public class RincianPesananFrame extends BaseFrame {
         return rincian;
     }
 
-    private void tampilkanPesananTerakhir() {
+    private JPanel buatDaftarPesanan() {
+        JLabel judulDaftar = new JLabel("Daftar Pesanan");
+        judulDaftar.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        tabelPesanan.getSelectionModel().addListSelectionListener(e -> pilihPesanan());
+
+        JPanel daftar = new JPanel(new BorderLayout(0, 12));
+        daftar.setPreferredSize(new Dimension(250, 0));
+        daftar.setBackground(Color.WHITE);
+        daftar.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        daftar.add(judulDaftar, BorderLayout.NORTH);
+        daftar.add(new JScrollPane(tabelPesanan), BorderLayout.CENTER);
+        return daftar;
+    }
+
+    private void muatDaftarPesanan() {
         try {
             String nomorBaru = layanan.buatPesananBaru().getIdPesanan();
-            int nomorTerakhir = Integer.parseInt(nomorBaru.substring(1)) - 1;
-            if (nomorTerakhir < 1) {
-                return;
+            int nomor = Integer.parseInt(nomorBaru.substring(1)) - 1;
+            while (nomor >= 1 && daftarPesanan.size() < BATAS_DAFTAR) {
+                tambahKeDaftar("P" + nomor);
+                nomor--;
             }
-            inputNomor.setText("P" + nomorTerakhir);
-            tampilkanRincian(layanan.tampilkanPesanan(inputNomor.getText()));
-        } catch (IllegalArgumentException e) {
-            inputNomor.setText("");
-            kosongkan();
         } catch (SQLException e) {
-            kosongkan();
             tampilkanPeringatan("Pesanan gagal dimuat. Pastikan MySQL sudah menyala.");
+        }
+        if (!daftarPesanan.isEmpty()) {
+            tabelPesanan.setRowSelectionInterval(0, 0);
+        }
+    }
+
+    private void tambahKeDaftar(String idPesanan) throws SQLException {
+        try {
+            Pesanan p = layanan.tampilkanPesanan(idPesanan);
+            daftarPesanan.add(p);
+            DefaultTableModel model = (DefaultTableModel) tabelPesanan.getModel();
+            model.addRow(new Object[] {p.getIdPesanan(), rupiah(p.hitungTotal())});
+        } catch (IllegalArgumentException e) {
+            // nomor pesanan yang sudah dihapus dilewati
+        }
+    }
+
+    private void pilihPesanan() {
+        int baris = tabelPesanan.getSelectedRow();
+        if (baris != -1) {
+            tampilkanRincian(daftarPesanan.get(baris));
         }
     }
 
     private void cariPesanan() {
+        tabelPesanan.clearSelection();
         try {
             tampilkanRincian(layanan.tampilkanPesanan(inputNomor.getText().trim()));
         } catch (IllegalArgumentException e) {
@@ -125,7 +163,7 @@ public class RincianPesananFrame extends BaseFrame {
 
     private void kosongkan() {
         labelJudul.setText("Rincian Pesanan");
-        labelInfo.setText("Masukkan nomor pesanan, contohnya P1, lalu klik Cari.");
+        labelInfo.setText("Pilih pesanan di daftar atau cari lewat nomor pesanan.");
         isiTabelItem(tabel, new ArrayList<>());
         labelTotal.setText("Total  " + rupiah(0));
     }
