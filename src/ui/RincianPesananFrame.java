@@ -47,6 +47,7 @@ public class RincianPesananFrame extends BaseFrame {
         isi.add(buatRincian(), BorderLayout.CENTER);
         isi.add(bawah, BorderLayout.SOUTH);
         kosongkan();
+        tampilkanPesananTerakhir();
         return isi;
     }
 
@@ -82,6 +83,24 @@ public class RincianPesananFrame extends BaseFrame {
         rincian.add(new JScrollPane(tabel), BorderLayout.CENTER);
         rincian.add(labelTotal, BorderLayout.SOUTH);
         return rincian;
+    }
+
+    private void tampilkanPesananTerakhir() {
+        try {
+            String nomorBaru = layanan.buatPesananBaru().getIdPesanan();
+            int nomorTerakhir = Integer.parseInt(nomorBaru.substring(1)) - 1;
+            if (nomorTerakhir < 1) {
+                return;
+            }
+            inputNomor.setText("P" + nomorTerakhir);
+            tampilkanRincian(layanan.tampilkanPesanan(inputNomor.getText()));
+        } catch (IllegalArgumentException e) {
+            inputNomor.setText("");
+            kosongkan();
+        } catch (SQLException e) {
+            kosongkan();
+            tampilkanPeringatan("Pesanan gagal dimuat. Pastikan MySQL sudah menyala.");
+        }
     }
 
     private void cariPesanan() {
